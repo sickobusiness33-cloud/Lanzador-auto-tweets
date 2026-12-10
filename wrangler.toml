@@ -48,3 +48,6 @@ enabled = true
 #   X_CONSUMER_SECRET      API Key Secret
 #   X_ACCESS_TOKEN         Access Token (con permiso Read and write)
 #   X_ACCESS_TOKEN_SECRET  Access Token Secret
+# Opcionales:
+#   ANTHROPIC_API_KEY      para que escriba Claude; sin él escribe Workers AI
+#   HEARTBEAT_URL          heartbeat de Better Stack, un GET tras cada tweet publicado

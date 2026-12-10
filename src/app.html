@@ -283,8 +283,9 @@ dialog textarea{width:100%;min-height:140px;font-size:16px}
             <h3>🔗 Tweets con enlace</h3>
             <p id="linkHelp">El enlace lleva a la noticia en tu web. En X un tweet con enlace cuesta bastante más.</p>
             <div class="field"><div class="row">1 de cada <input id="linkEvery" type="number" min="0" max="20"> tweets lleva enlace</div><small>0 = ningún tweet lleva enlace.</small></div>
-            <div class="field hidden" id="tradeField"><label>🏆 Operaciones que se tuitean</label><div class="row">solo si ganan al menos <input id="minTradePct" type="number" min="0" max="10000"> %</div><small>Se leen en vivo del historial público de stayliquid.tech.</small>
-              <label class="row" style="margin-top:6px;font-weight:500"><input type="checkbox" id="tradesAlwaysLink" style="width:20px;height:20px"> Los tweets de ganancias llevan siempre el enlace a stayliquid.tech</label></div>
+            <div class="field hidden" id="tradeField"><label>📊 Terminal en vivo</label><div class="row">resume las operaciones cerradas en las últimas <input id="terminalHours" type="number" min="1" max="168"> h</div>
+              <div class="row" style="margin-top:6px">el mejor y el peor % solo miran compras de al menos <input id="minTradeSol" type="number" min="0" max="1000" step="0.05"> SOL</div>
+              <small>Cuenta todas las operaciones, ganen o pierdan, del historial público de stayliquid.tech. Cifras brutas (sin comisiones de red), con la hora del cálculo, su fuente y siempre con el enlace a la web. El texto es una plantilla fija, sin IA, y solo hay uno en cola a la vez.</small></div>
           </div>
           <div class="card">
             <h3>🌐 Idioma de los tweets</h3>
@@ -367,7 +368,14 @@ dialog textarea{width:100%;min-height:140px;font-size:16px}
           <p>De dónde salen las noticias.</p>
           <div class="field"><label>RSS</label><input name="rssUrl" type="url"></div>
           <div class="field"><label>Usar noticias de como mucho</label><div class="row"><input name="maxArticleAgeHours" type="number" min="1" max="720"> horas</div></div>
-          <div class="field"><label>Modelo de IA</label><input name="model"><small>Por defecto @cf/zai-org/glm-4.7-flash</small></div>
+        </div>
+
+        <div class="card">
+          <h3>🤖 Quién escribe los tweets</h3>
+          <p>Si eliges Claude y falta su clave, falla, lo rechaza o no queda crédito, escribe Workers AI y queda una línea en Actividad.</p>
+          <div class="field"><label>IA de este bot</label><select name="aiProvider"><option value="claude">Claude (API de Anthropic)</option><option value="workers-ai">Workers AI (Cloudflare)</option></select></div>
+          <div class="field"><label>Modelo de Claude</label><input name="claudeModel"><small>Por defecto claude-opus-5-5. Necesita el secreto ANTHROPIC_API_KEY en Cloudflare.</small></div>
+          <div class="field"><label>Modelo de Workers AI</label><input name="model"><small>Por defecto @cf/zai-org/glm-4.7-flash. También es el de la vuelta cuando Claude falla.</small></div>
         </div>
 
         <div class="card">
@@ -629,6 +637,7 @@ function renderAlerts() {
   const s = STATE, out = [];
   if (s.secrets.x.length) out.push(["err", "secrets", "Faltan secretos de X en Cloudflare: " + s.secrets.x.join(", ")]);
   if (!s.secrets.ai) out.push(["err", "ai", "Falta el binding de Workers AI (AI)."]);
+  if (s.config.aiProvider === "claude" && !s.secrets.claude) out.push(["warn", "claude", "Este bot está en Claude, pero falta el secreto ANTHROPIC_API_KEY: escribe Workers AI."]);
   const tick = s.clock?.lastTick;
   if (s.clock?.missing) out.push(["err", "clock", "Falta el reloj del bot (Durable Object TICKER): los automáticos no saldrán."]);
   else if (s.config.autopilot && tick && Date.now() - tick > 5 * 60000) out.push(["err", "clock", "El reloj del bot no da señales desde " + rel(new Date(tick).toISOString()) + ". Recarga la página para reactivarlo."]);
@@ -728,8 +737,8 @@ function fillPlan() {
   if (!STATE) return;
   PLAN = { ...STATE.config.topicPlan };
   $("#linkEvery").value = STATE.config.linkEvery;
-  if (STATE.config.minTradePct !== undefined) $("#minTradePct").value = STATE.config.minTradePct;
-  $("#tradesAlwaysLink").checked = Boolean(STATE.config.tradesAlwaysLink);
+  if (STATE.config.terminalHours !== undefined) $("#terminalHours").value = STATE.config.terminalHours;
+  if (STATE.config.minTradeSol !== undefined) $("#minTradeSol").value = STATE.config.minTradeSol;
   setSeg("#langSeg", STATE.config.language);
   setSeg("#modeSeg", STATE.config.newTweetsMode);
   renderPlan();
@@ -774,7 +783,7 @@ $("#btnSavePlan").addEventListener("click", e => act(e.target, async () => {
   const r = await api("/api/config", {
     topicPlan: PLAN,
     linkEvery: Number($("#linkEvery").value),
-    ...(STATE.bot === "stayliquid" ? { minTradePct: Number($("#minTradePct").value), tradesAlwaysLink: $("#tradesAlwaysLink").checked } : {}),
+    ...(STATE.bot === "stayliquid" ? { terminalHours: Number($("#terminalHours").value), minTradeSol: Number($("#minTradeSol").value) } : {}),
     language: segValue("#langSeg"),
     newTweetsMode: segValue("#modeSeg")
   });

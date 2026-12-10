@@ -3,7 +3,7 @@
 Worker de Cloudflare (`stayliquid-x`, antes `void-autopilot`) con **dos bots de X** en el mismo panel, cada uno con su cuenta, su app de X (sus créditos), su plan, su presupuesto y su botón de marcha:
 
 - **📰 Noticiero VOID**: tuitea noticias del RSS de noticierovoid.com por temas.
-- **💧 StayLiquid**: tuitea las operaciones ganadoras del bot de stayliquid.tech (historial público `/api/copy/history`), noticias de memecoins y cripto de noticierovoid.com y promoción de la app. Sus tweets solo enlazan a stayliquid.tech y no nombran otras plataformas.
+- **💧 StayLiquid**: tuitea el terminal en vivo del bot de stayliquid.tech (resumen de las operaciones cerradas, ganen o pierdan, del historial público `/api/copy/history`), noticias de memecoins y cripto de noticierovoid.com y promoción de la app. Sus tweets solo enlazan a stayliquid.tech, no nombran otras plataformas y pasan por los frenos de `src/frenos.js`.
 
 Panel: https://stayliquid-x.tureganovictor79.workers.dev (contraseña = secreto `ADMIN_TOKEN`).
 
@@ -29,6 +29,13 @@ Cada push a `main` lo despliega Cloudflare solo (Workers Builds, `npx wrangler d
 
 Bindings: `DB` (D1 `void-autopilot-db`) y `AI` (Workers AI). Secretos en Cloudflare: `ADMIN_TOKEN`, `X_CONSUMER_KEY`, `X_CONSUMER_SECRET`, `X_ACCESS_TOKEN` y `X_ACCESS_TOKEN_SECRET`.
 
+Secretos opcionales:
+
+- `ANTHROPIC_API_KEY`: para que escriba Claude (Ajustes → 🤖 Quién escribe los tweets). Sin él, o si Claude falla, lo rechaza o no queda crédito, escribe Workers AI y queda una línea en Actividad.
+- `HEARTBEAT_URL`: la URL de un heartbeat de Better Stack (https). Tras cada tweet publicado se le hace un GET; si deja de llegar, Better Stack avisa.
+
+Workers Builds instala las dependencias de `package.json` (`@anthropic-ai/sdk`) antes de `npx wrangler deploy`: el comando no cambia.
+
 ### Cuenta de X
 
 El bot publica en la cuenta conectada desde **Ajustes → Conectar mi cuenta de X** (OAuth 1.0a de 3 pasos). Las claves de esa cuenta se guardan en D1 (`tw_config`, clave `x_account`). Si no hay ninguna conectada, usa los secretos `X_ACCESS_TOKEN` / `X_ACCESS_TOKEN_SECRET`.
@@ -39,7 +46,12 @@ Si X responde que no hay permiso de escritura: en developer.x.com → tu app →
 
 ## Código
 
-- `src/index.js`: API, piloto automático (cron), IA, RSS y publicación en X (OAuth 1.0a).
+- `src/index.js`: API, piloto automático (cron), RSS y publicación en X (OAuth 1.0a).
+- `src/ia.js`: quién escribe (Claude o Workers AI) y la vuelta a Workers AI.
+- `src/plantillas.js`: las plantillas del bot de StayLiquid (terminal en vivo, promo y reglas del prompt). Las aprueba marketing.
+- `src/frenos.js`: lo que un tweet de StayLiquid no puede decir; también para los que ya estaban en la cola.
+- `src/latido.js`: el latido a Better Stack.
 - `src/app.html`: el panel.
+- `test/`: pruebas con `npm test` (Node 22, sin red).
 
 Las tablas nuevas son `tweets`, `tw_config`, `tw_log` y `tw_locks`. Las de versiones anteriores (`posts`, `settings`, `events`…) se dejan intactas y no se usan.
