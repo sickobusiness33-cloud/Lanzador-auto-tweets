@@ -1,6 +1,6 @@
-# Worker de Cloudflare: void-autopilot (Lanzador de tweets de Noticiero VOID)
+# Worker de Cloudflare: stayliquid-x (Lanzador de tweets de StayLiquid y Noticiero VOID; antes se llamaba void-autopilot)
 # Se despliega solo con cada push a main (Cloudflare Workers Builds).
-name = "void-autopilot"
+name = "stayliquid-x"
 main = "src/index.js"
 compatibility_date = "2026-09-01"
 workers_dev = true

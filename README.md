@@ -1,11 +1,11 @@
 # Lanzador de tweets · Noticiero VOID
 
-Worker de Cloudflare (`void-autopilot`) con **dos bots de X** en el mismo panel, cada uno con su cuenta, su app de X (sus créditos), su plan, su presupuesto y su botón de marcha:
+Worker de Cloudflare (`stayliquid-x`, antes `void-autopilot`) con **dos bots de X** en el mismo panel, cada uno con su cuenta, su app de X (sus créditos), su plan, su presupuesto y su botón de marcha:
 
 - **📰 Noticiero VOID**: tuitea noticias del RSS de noticierovoid.com por temas.
 - **💧 StayLiquid**: tuitea las operaciones ganadoras del bot de stayliquid.tech (historial público `/api/copy/history`), noticias de memecoins y cripto de noticierovoid.com y promoción de la app. Sus tweets solo enlazan a stayliquid.tech y no nombran otras plataformas.
 
-Panel: https://void-autopilot.tureganovictor79.workers.dev (contraseña = secreto `ADMIN_TOKEN`).
+Panel: https://stayliquid-x.tureganovictor79.workers.dev (contraseña = secreto `ADMIN_TOKEN`).
 
 ## Cómo funciona
 
@@ -33,7 +33,7 @@ Bindings: `DB` (D1 `void-autopilot-db`) y `AI` (Workers AI). Secretos en Cloudfl
 
 El bot publica en la cuenta conectada desde **Ajustes → Conectar mi cuenta de X** (OAuth 1.0a de 3 pasos). Las claves de esa cuenta se guardan en D1 (`tw_config`, clave `x_account`). Si no hay ninguna conectada, usa los secretos `X_ACCESS_TOKEN` / `X_ACCESS_TOKEN_SECRET`.
 
-Antes de conectar, en developer.x.com → tu app → *User authentication settings*: permisos **Read and write**, tipo **Web App, Automated App or Bot** y Callback URI `https://void-autopilot.tureganovictor79.workers.dev/x/callback`.
+Antes de conectar, en developer.x.com → tu app → *User authentication settings*: permisos **Read and write**, tipo **Web App, Automated App or Bot** y Callback URI `https://stayliquid-x.tureganovictor79.workers.dev/x/callback`.
 
 Si X responde que no hay permiso de escritura: en developer.x.com → tu app → *User authentication settings*, elige **Read and write**. Después **regenera** el Access Token y el Access Token Secret y cámbialos en Cloudflare.
 
